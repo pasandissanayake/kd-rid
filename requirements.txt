@@ -1,0 +1,6 @@
+torch
+torchvision
+lightning
+wandb
+scikit-learn
+pyyaml 

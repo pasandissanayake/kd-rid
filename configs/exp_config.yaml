@@ -1,0 +1,29 @@
+data_path: './data/'
+model:
+  depth: 40
+  widen_factor: 2
+  num_classes: 100
+  temperature: 1.0
+teacher:
+  num_classes: 100
+  is_logging: true
+  temperature: 1.0
+  lr: 0.1
+student:
+  num_classes: 100
+  is_logging: true
+  temperature: 1.0
+  lr: 0.1
+  init_method: 'kaiming'
+  teacher: null  # Will be set in code
+  red_tf: null   # Will be set in code
+  noise_fraction: 0.0
+  noise_std: 0.0
+  noise_is_replace: false
+  alpha: [1.0, 1.0, 1.0]
+  late_kd_epoch: 0
+  save_reps_path: ''
+  save_interval: 10
+trainer:
+  epochs: 200
+  gradient_clip: 1.0 

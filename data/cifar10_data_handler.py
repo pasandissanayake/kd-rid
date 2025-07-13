@@ -2,7 +2,7 @@ import torchvision.transforms as transforms
 from torchvision.datasets import CIFAR10
 
 
-class Data():
+class CIFAR10DataHandler():
     def __init__(self, path) -> None:
         # Define transformations to preprocess the data
         transform = transforms.Compose([
