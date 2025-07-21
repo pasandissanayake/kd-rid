@@ -71,7 +71,10 @@ dirs = [
     # (f'{save_reps_path}/reps_vid_tt_2503100037', f'{save_meas_path}/measures_vid_tt'),
     # (f'{save_reps_path}/reps_vid_ut_2503100754', f'{save_meas_path}/measures_vid_ut'),
     # (f'{save_reps_path}/reps_bas_tt_2503100335', f'{save_meas_path}/measures_bas_tt'),
+    (f'{save_reps_path}/reps_red_tt_2503101343', f'{save_meas_path}/measures_rid_tt'),
+    # (f'{save_reps_path}/reps_red_ut_2503101607', f'{save_meas_path}/measures_rid_ut'),
 ]
+
 
 n_reps = 3
 
