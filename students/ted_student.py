@@ -1,7 +1,7 @@
 from models.base_model import BaseModel
 from teachers.teacher import Teacher, REDTeacherFilter
-from students.basstudent_student import BaselineStudent
 from students.base_student import REDStudentFilter
+from students.basstudent_student import BaselineStudent
 
 
 class TEDStudent(BaseModel):
@@ -172,74 +172,4 @@ class TEDStudent(BaseModel):
                         'ordinary_loss': ordinary_loss_avg, 
                         'distill_loss': distillation_loss_avg
                     })
-
-    def training_step(self, batch, batch_idx):
-        if self.pretrained_red_tf:
-            super().training_step(batch=batch, batch_idx=batch_idx)
-        else:
-            x, labels = batch
-            opt_s1_tf, opt_s1_sf, opt_s2 = self.optimizers()
-
-            if self.current_epoch % self.steps_per_round < self.tf_steps_per_round:
-                # train teacher filter
-                self.toggle_optimizer(opt_s1_tf)
-                sy = self.forward(x)
-                tf_preds = sy['tf_preds']
-                
-                cce_loss_tf = F.cross_entropy(tf_preds[0], labels) + F.cross_entropy(tf_preds[1], labels) \
-                            + F.cross_entropy(tf_preds[2], labels)
-                        
-                self.manual_backward(cce_loss_tf)
-                self.clip_gradients(opt_s1_tf, gradient_clip_val=self.gradient_clip)
-                opt_s1_tf.step()
-                opt_s1_tf.zero_grad()
-                self.untoggle_optimizer(opt_s1_tf)
-
-                self.toggle_optimizer(opt_s1_sf)
-                sy = self.forward(x)
-                sf_preds = sy['sf_preds']
-                
-                cce_loss_sf = F.cross_entropy(sf_preds[0], labels) + F.cross_entropy(sf_preds[1], labels) \
-                            + F.cross_entropy(sf_preds[2], labels)
-                        
-                self.manual_backward(cce_loss_sf)
-                self.clip_gradients(opt_s1_sf, gradient_clip_val=self.gradient_clip)
-                opt_s1_sf.step()
-                opt_s1_sf.zero_grad()
-                self.untoggle_optimizer(opt_s1_sf)
-            else:
-                # train student + student filter
-                self.toggle_optimizer(opt_s2)    
-                 
-                sy = self.forward(x)
-                sf_reps = sy['sf_reps']
-                tf_reps = sy['tf_reps']
-                ord_loss = F.cross_entropy(sy['preds'], labels)
-                dis_loss = torch.mean(torch.square(sf_reps[0]-tf_reps[0])) \
-                         + torch.mean(torch.square(sf_reps[1]-tf_reps[1])) \
-                         + torch.mean(torch.square(sf_reps[2]-tf_reps[2]))
-                s_loss = self.alpha[0]*ord_loss + self.alpha[1]*dis_loss
-                self.manual_backward(s_loss)
-                self.clip_gradients(opt_s2, gradient_clip_val=self.gradient_clip)
-                opt_s2.step()
-                opt_s2.zero_grad()
-                self.untoggle_optimizer(opt_s2)
-
-            # if self.current_epoch % 10 == 0 and self.current_epoch > 100:
-            #     self.alpha[1] = self.alpha[1] * 1.0
-
-    
-    def train_model(self,
-                    epochs:int,
-                    gradient_clip:Union[float,None],
-                    train_dataloader:torch.utils.data.DataLoader,
-                    val_dataloader:torch.utils.data.DataLoader,
-                    n_rounds:int,
-                    tf_step_ratio:float
-                    )->None:
-        self.gradient_clip = gradient_clip
-        self.steps_per_round = int(epochs/n_rounds)
-        self.tf_steps_per_round = tf_step_ratio * self.steps_per_round
-        trainer = L.Trainer(min_epochs=epochs, max_epochs=epochs, gradient_clip_val=None)
-        trainer.fit(model=self, train_dataloaders=train_dataloader, val_dataloaders=val_dataloader)
 

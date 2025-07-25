@@ -1,3 +1,4 @@
+#this is cifar100.py in the original code
 import torch
 import torchvision
 import torchvision.transforms as transforms
