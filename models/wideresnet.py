@@ -1,33 +1,20 @@
-import torch
+from .model_utils import register
+
 import torch.nn as nn
 import torch.nn.functional as F
 import numpy as np
 from torch.nn import init
-from models.base_model import SoftmaxT, BaseModel
 
 
-class wide_basic(nn.Module):
-    def __init__(self, in_planes, planes, dropout_rate, stride=1):
-        super(wide_basic, self).__init__()
-        self.bn1 = nn.BatchNorm2d(in_planes)
-        self.conv1 = nn.Conv2d(in_planes, planes, kernel_size=3, padding=1, bias=False)
-        self.dropout = nn.Dropout(p=dropout_rate)
-        self.bn2 = nn.BatchNorm2d(planes)
-        self.conv2 = nn.Conv2d(planes, planes, kernel_size=3, stride=stride, padding=1, bias=False)
-        self.shortcut = nn.Sequential()
-        if stride != 1 or in_planes != planes:
-            self.shortcut = nn.Conv2d(in_planes, planes, kernel_size=1, stride=stride, bias=False)
-    def forward(self, x):
-        out = self.dropout(self.conv1(F.relu(self.bn1(x))))
-        out = self.conv2(F.relu(self.bn2(out)))
-        out += self.shortcut(x)
-        return out
+MODEL_NAME = "wideresnet"
 
+@register(MODEL_NAME)
 class WideResNet(nn.Module):
-    def __init__(self, depth, widen_factor, num_classes, temperature):
-        dropout_rate = 0.3
+    def __init__(self, depth, widen_factor, n_classes):
         super(WideResNet, self).__init__()
+        self.model_name = MODEL_NAME
         self.in_planes = 16
+        dropout_rate = 0.3
 
         assert ((depth-4)%6 ==0), 'Wide-resnet depth should be 6n+4'
         n = (depth-4)/6
@@ -40,13 +27,11 @@ class WideResNet(nn.Module):
         self.layer2 = self._wide_layer(wide_basic, n_stages[2], n, dropout_rate, stride=2)
         self.layer3 = self._wide_layer(wide_basic, n_stages[3], n, dropout_rate, stride=2)
         self.bn1 = nn.BatchNorm2d(n_stages[3], momentum=0.9)
-        self.linear = nn.Linear(n_stages[3], num_classes)
-        self.softmaxT = SoftmaxT(temperature=temperature)
+        self.linear = nn.Linear(n_stages[3], n_classes)
 
     def _wide_layer(self, block, planes, num_blocks, dropout_rate, stride):
         strides = [stride] + [1]*(int(num_blocks)-1)
         layers = []
-
         for stride in strides:
             layers.append(block(self.in_planes, planes, dropout_rate, stride))
             self.in_planes = planes
@@ -70,10 +55,27 @@ class WideResNet(nn.Module):
         out_l3 = self.layer3(out_l2)
         out_fc = self.get_out_fc(out_l3)
         y = out_fc
-        z = self.softmaxT(out_fc)
-        return y, z, [out_m0, out_l1, out_l2, out_l3, out_fc]
+        return y
 
+
+class wide_basic(nn.Module):
+    def __init__(self, in_planes, planes, dropout_rate, stride=1):
+        super(wide_basic, self).__init__()
+        self.bn1 = nn.BatchNorm2d(in_planes)
+        self.conv1 = nn.Conv2d(in_planes, planes, kernel_size=3, padding=1, bias=False)
+        self.dropout = nn.Dropout(p=dropout_rate)
+        self.bn2 = nn.BatchNorm2d(planes)
+        self.conv2 = nn.Conv2d(planes, planes, kernel_size=3, stride=stride, padding=1, bias=False)
+        self.shortcut = nn.Sequential()
+        if stride != 1 or in_planes != planes:
+            self.shortcut = nn.Conv2d(in_planes, planes, kernel_size=1, stride=stride, bias=False)
+    def forward(self, x):
+        out = self.dropout(self.conv1(F.relu(self.bn1(x))))
+        out = self.conv2(F.relu(self.bn2(out)))
+        out += self.shortcut(x)
+        return out
     # ... (all methods from wrncifar100Mod.py) 
+
 def conv3x3(in_planes, out_planes, stride=1):
     return nn.Conv2d(in_planes, out_planes, kernel_size=3, stride=stride, padding=1, bias=True)
 

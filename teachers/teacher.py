@@ -19,7 +19,7 @@ class Teacher(BaseModel):
         self.temp = temperature
         self.lr = lr
         
-        self.model = WideResNet(depth=40, widen_factor=2, num_classes=num_classes, temperature=self.temp)
+        self.model = WideResNet(depth=40, widen_factor=2, n_classes=num_classes, temperature=self.temp)
         # init_model_weights(self, method='kaiming')
         init_model_weights(self, method='kaiming')
         

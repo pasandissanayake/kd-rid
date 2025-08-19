@@ -1,29 +1,48 @@
-data_path: './data/'
-model:
-  depth: 40
-  widen_factor: 2
-  num_classes: 100
-  temperature: 1.0
+exp_save_dir: "./save" # path for all experiment
+wandb_auth_file: "./wandb_auth.yaml" # file including authentication info
+
+debug: True
+debug_models: True
+
 teacher:
-  num_classes: 100
-  is_logging: true
-  temperature: 1.0
-  lr: 0.1
+  model: wideresnet
+  hooks:
+    - layer1.name
+    - layer2.name
+  args: {depth: 4, widen_factor: 2, n_classes: 1000}
+  
+
+teacher_filter:
+  name: vid
+  args: {}
+
 student:
-  num_classes: 100
-  is_logging: true
-  temperature: 1.0
+  model: wideresnet
+  hooks:
+    - layer1.name
+    - layer2.name
+  args: {}
+  n_classes: 10
+
+student_filter:
+  name: vid
+  args: {}
+  
+teacher_trainer:
+  name:
   lr: 0.1
   init_method: 'kaiming'
-  teacher: null  # Will be set in code
-  red_tf: null   # Will be set in code
-  noise_fraction: 0.0
-  noise_std: 0.0
-  noise_is_replace: false
-  alpha: [1.0, 1.0, 1.0]
-  late_kd_epoch: 0
-  save_reps_path: ''
-  save_interval: 10
-trainer:
   epochs: 200
-  gradient_clip: 1.0 
+  save_model_interval: 2
+  gradient_clip: 1.0
+  args: {}
+  
+student_trainer:
+  name: 
+  lr: 0.1
+  init_method: 'kaiming'
+  epochs: 200
+  save_reps_interval: 2
+  save_model_interval: 2
+  gradient_clip: 1.0
+  args: {}
