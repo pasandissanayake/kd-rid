@@ -8,6 +8,7 @@ data/*/
 */meas*/*
 */models/*
 */trained_models/*
+cifar*
 
 experiment7/data/*
 experiment7/temp_data/*
