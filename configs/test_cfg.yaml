@@ -1,15 +1,22 @@
+
+# attributes assigned at runtime:
+#   - experiment name: exp_name
+#   - wandb group name: wandb_group
+
 exp_save_dir: "./save" # path for all experiment
 wandb_auth_file: "./wandb_auth.yaml" # file including authentication info
+wandb_log: True
 
 debug: True
 debug_models: True
+debug_trainers: True
 
 teacher:
-  model: wideresnet
+  model: resnet
   hooks:
     - layer1.name
     - layer2.name
-  args: {depth: 4, widen_factor: 2, n_classes: 1000}
+  args: {model_size: 18, imagenet_pretrained: True, n_classes: 1000,}
   
 
 teacher_filter:
@@ -21,7 +28,7 @@ student:
   hooks:
     - layer1.name
     - layer2.name
-  args: {}
+  args: {depth: 40, widen_factor: 2, n_classes: 1000}
   n_classes: 10
 
 student_filter:
@@ -45,4 +52,4 @@ student_trainer:
   save_reps_interval: 2
   save_model_interval: 2
   gradient_clip: 1.0
-  args: {}
+  args: {temperature: 2}

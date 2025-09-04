@@ -1,10 +1,11 @@
 import torch.nn as nn
+from munch import munchify
 
-models = {}
+models_list = {}
 
 def register(name):
     def decorator(cls):
-        models[name] = cls
+        models_list[name] = cls
         return cls
     return decorator
 

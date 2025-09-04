@@ -1,1 +1,1 @@
- 
+from .trainer_utils import trainers_list

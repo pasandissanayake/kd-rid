@@ -1,4 +1,4 @@
-from munch import Munch, munchify
+from munch import munchify
 import yaml
 
 def parse_config(cfg_file:str=None, cfg_dict:dict=None):

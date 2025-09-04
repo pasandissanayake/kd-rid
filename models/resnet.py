@@ -21,7 +21,7 @@ class ResNet(nn.Module):
         else:
             print(f"ResNet{model_size} is not a valid ResNet model")
 
-        self.resnet_model = modify_resnet_fc(self.resnet_model, n_classes=n_classes)
+        # self.resnet_model = modify_resnet_fc(self.resnet_model, n_classes=n_classes)
 
     def forward(self, x):
         return self.resnet_model(x)

@@ -1,4 +1,4 @@
-from .model_utils import models, get_model_with_intermediate_reps, get_intermediate_layer_names
+from .model_utils import models_list, get_model_with_intermediate_reps, get_intermediate_layer_names, ModelWithIntermediateReps
 
 # model architectures
 from .resnet import ResNet
