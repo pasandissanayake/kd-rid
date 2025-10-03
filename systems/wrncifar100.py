@@ -300,9 +300,10 @@ class REDStudentNormalized(SystemModel):
 
         self.model = WideResNet(depth=16, widen_factor=1, num_classes=num_classes, temperature=temperature)
 
-        self.varalpha1 = nn.Parameter(5 * torch.ones((1,16,1,1)).cuda())
-        self.varalpha2 = nn.Parameter(5 * torch.ones((1,32,1,1)).cuda())
-        self.varalpha3 = nn.Parameter(5 * torch.ones((1,64,1,1)).cuda())
+        device = next(self.parameters()).device
+        self.varalpha1 = nn.Parameter(5 * torch.ones((1,16,1,1), device=device))
+        self.varalpha2 = nn.Parameter(5 * torch.ones((1,32,1,1), device=device))
+        self.varalpha3 = nn.Parameter(5 * torch.ones((1,64,1,1), device=device))
 
         self.red_sf = REDStudentFilter(init_method=init_method, num_classes=num_classes, with_classification_head=False)
         init_model_weights(self, method=init_method)
@@ -678,7 +679,8 @@ class VIDStudent(SystemModel):
             nn.ReLU(),
             nn.Conv2d(64, 32, kernel_size=1, stride=1, padding=0, bias=False)
         ])
-        self.hsvaralpha1 = nn.Parameter(5* torch.ones((1,32,1,1)).cuda())
+        device = next(self.parameters()).device
+        self.hsvaralpha1 = nn.Parameter(5* torch.ones((1,32,1,1), device=device))
 
         self.filter2 = nn.Sequential(*[
             nn.Conv2d(32, 128, kernel_size=1, stride=1, padding=0, bias=False),
@@ -689,7 +691,7 @@ class VIDStudent(SystemModel):
             nn.ReLU(),
             nn.Conv2d(128, 64, kernel_size=1, stride=1, padding=0, bias=False),
         ])
-        self.hsvaralpha2 = nn.Parameter(5* torch.ones((1,64,1,1)).cuda())
+        self.hsvaralpha2 = nn.Parameter(5* torch.ones((1,64,1,1), device=device))
         
         self.filter3 = nn.Sequential(*[
             nn.Conv2d(64, 256, kernel_size=1, stride=1, padding=0, bias=False),
@@ -700,7 +702,7 @@ class VIDStudent(SystemModel):
             nn.ReLU(),
             nn.Conv2d(256, 128, kernel_size=1, stride=1, padding=0, bias=False)
         ])
-        self.hsvaralpha3 = nn.Parameter(5* torch.ones((1,128,1,1)).cuda())
+        self.hsvaralpha3 = nn.Parameter(5* torch.ones((1,128,1,1), device=device))
 
         init_model_weights(self, method=init_method)
         self.teacher = teacher

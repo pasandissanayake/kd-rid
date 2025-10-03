@@ -1,0 +1,10 @@
+torch
+torchvision
+lightning
+wandb
+scikit-learn
+pyyaml 
+munch
+torchmetrics
+numpy
+dit

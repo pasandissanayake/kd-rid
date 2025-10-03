@@ -22,6 +22,11 @@ from data.data_utils import SubsetDataset
 
 import random
 
+from trainers.rid_trainer import REDTrainer
+from trainers.vid_trainer import VIDTrainer
+from trainers.ted_trainer import TEDTrainer
+# (Import other trainers as needed)
+
 class NameGen:
     def __init__(self, count_start, global_prefix='') -> None:
         self.counter = count_start
@@ -134,12 +139,15 @@ for i in range(2):
                                     late_kd_epoch=None,
                                     save_reps_path=f'{save_reps_path}/reps_red_{tags[i%2]}',
                                     save_interval=save_interval)
-    red_student.train_model(epochs=epochs, 
-                            gradient_clip=100, 
-                            train_dataloader=s_train_dl, 
-                            val_dataloader=test_dl,
-                            n_rounds=rnds_ratio[0],
-                            tf_step_ratio=rnds_ratio[1])
+    # Example usage for REDStudentNormalized
+    # (Replace the old training call with the new trainer usage)
+    # model = REDStudentNormalized(...)
+    # optimizer, scheduler = model.configure_optimizers()
+    # trainer = REDTrainer(model, optimizer, scheduler, gradient_clip=...)
+    # trainer.train(train_dataloader, val_dataloader, epochs)
+    optimizer, scheduler = red_student.configure_optimizers()
+    trainer = REDTrainer(red_student, optimizer, scheduler, gradient_clip=100)
+    trainer.train(s_train_dl, test_dl, epochs)
     store_model(red_student, './trained_models', f'red_student_{tags[i//2]}{i//2}.pt')
     wandb.finish()
 
@@ -167,10 +175,9 @@ for i in range(2):
                              alpha=alpha,
                              save_reps_path=f'{save_reps_path}/reps_vid_{tags[i%2]}',
                              save_interval=save_interval)
-    vid_student.train_model(epochs=epochs, 
-                            gradient_clip=100, 
-                            train_dataloader=s_train_dl, 
-                            val_dataloader=test_dl)
+    optimizer, scheduler = vid_student.configure_optimizers()
+    trainer = VIDTrainer(vid_student, optimizer, scheduler, gradient_clip=100)
+    trainer.train(s_train_dl, test_dl, epochs)
     store_model(vid_student, './trained_models', f'vid_student_{tags[i//2]}{i//2}.pt')
     wandb.finish()
 
@@ -200,38 +207,42 @@ for i in range(2):
 
 
     # # TED
-    # prefix = f'TED-{prefix_add}'
-    # alpha = [1.0, 10.0]
-    # rnds_ratio = [1, 1/8] #### [10, 1/4]
-    # wandb.init(project=project, config={
-    #     'lr': learning_rate, 
-    #     'alpha': alpha, 
-    #     'epochs': epochs,
-    #     'roundsratio': rnds_ratio,
-    #     'notes': f'noise_fraction={noise_fraction}'},
-    #     group=prefix,
-    #     name=namegen.get_name(prefix, f'{alpha}-{rnds_ratio}'))
-    # ted_student = TEDStudent(num_classes=num_classes,
-    #                                 is_logging=is_logging,
-    #                                 temperature=temperature,
-    #                                 lr=learning_rate,
-    #                                 init_method=init_method,
-    #                                 teacher=teacher,
-    #                                 trained_student=bas_student,
-    #                                 red_tf=None,
-    #                                 noise_fraction=noise_fraction,
-    #                                 noise_std=noise_std,
-    #                                 noise_is_replace=noise_is_replace,
-    #                                 alpha=alpha,
-    #                                 late_kd_epoch=None,
-    #                                 save_reps_path=f'{save_reps_path}/reps_ted_{tags[i%2]}',
-    #                                 save_interval=save_interval)
-    # ted_student.train_model(epochs=epochs, 
-    #                         gradient_clip=100, 
-    #                         train_dataloader=s_train_dl, 
-    #                         val_dataloader=test_dl,
-    #                         n_rounds=rnds_ratio[0],
-    #                         tf_step_ratio=rnds_ratio[1])
-    # wandb.finish()
-    # store_model(ted_student, './trained_models', f'ted_student_{tags[i//2]}{i//2}.pt')
+    prefix = f'TED-{prefix_add}'
+    alpha = [1.0, 10.0]
+    rnds_ratio = [1, 1/8]  # or your desired values
+    wandb.init(project=project, config={
+        'lr': learning_rate, 
+        'alpha': alpha, 
+        'epochs': epochs,
+        'roundsratio': rnds_ratio,
+        'notes': f'noise_fraction={noise_fraction}'},
+        group=prefix,
+        name=namegen.get_name(prefix, f'{alpha}-{rnds_ratio}'))
+    ted_student = TEDStudent(num_classes=num_classes,
+                                    is_logging=is_logging,
+                                    temperature=temperature,
+                                    lr=learning_rate,
+                                    init_method=init_method,
+                                    teacher=teacher,
+                                    trained_student=bas_student,
+                                    red_tf=None,
+                                    noise_fraction=noise_fraction,
+                                    noise_std=noise_std,
+                                    noise_is_replace=noise_is_replace,
+                                    alpha=alpha,
+                                    late_kd_epoch=None,
+                                    save_reps_path=f'{save_reps_path}/reps_ted_{tags[i%2]}',
+                                    save_interval=save_interval)
+    optimizer, scheduler = ted_student.configure_optimizers()
+    trainer = TEDTrainer(ted_student, optimizer, scheduler, gradient_clip=100)
+    trainer.train_model(
+        epochs=epochs, 
+        gradient_clip=100, 
+        train_dataloader=s_train_dl, 
+        val_dataloader=test_dl,
+        n_rounds=rnds_ratio[0],
+        tf_step_ratio=rnds_ratio[1]
+    )
+    store_model(ted_student, './trained_models', f'ted_student_{tags[i//2]}{i//2}.pt')
+    wandb.finish()
 

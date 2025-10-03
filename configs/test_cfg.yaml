@@ -1,0 +1,72 @@
+
+# attributes assigned at runtime:
+#   - experiment name: exp_name
+#   - wandb group name: wandb_group
+
+exp_save_dir: "./save" # path for all experiment
+wandb_auth_file: "./wandb_auth.yaml" # file including authentication info
+wandb_log: True
+project_name: "kd-experiments"
+experiment_name: "test_experiment"
+
+# Data parameters
+samples_per_class: 500
+batch_size: 128
+test_batch_size: 100
+
+debug: True
+debug_models: True
+debug_trainers: True
+
+# Layer pairs for distillation (can be specified directly or extracted from hooks)
+layer_pairs:
+  - {layer_idx: 0, teacher_hook: "layer1.name", student_hook: "layer1.name"}
+  - {layer_idx: 1, teacher_hook: "layer2.name", student_hook: "layer2.name"}
+  - {layer_idx: 2, teacher_hook: "layer3.name", student_hook: "layer3.name"}
+
+teacher:
+  model: resnet
+  hooks:
+    - layer1.name
+    - layer2.name
+    - layer3.name
+  args: {model_size: 18, imagenet_pretrained: True, n_classes: 100,}
+  
+
+teacher_filter:
+  name: vid
+  args: {}
+
+student:
+  model: wideresnet
+  hooks:
+    - layer1.name
+    - layer2.name
+    - layer3.name
+  args: {depth: 40, widen_factor: 2, n_classes: 100}
+  n_classes: 100
+
+student_filter:
+  name: vid
+  args: {}
+  
+teacher_trainer:
+  name: base
+  lr: 0.1
+  init_method: 'kaiming'
+  epochs: 200
+  save_model_interval: 2
+  gradient_clip: 1.0
+  args: {}
+  
+student_trainer:
+  name: rid  # Options: rid, vid, ted
+  lr: 0.1
+  init_method: 'kaiming'
+  epochs: 200
+  save_reps_interval: 2
+  save_model_interval: 2
+  gradient_clip: 1.0
+  n_rounds: 1
+  tf_step_ratio: 0.125
+  args: {temperature: 2, alpha: [1.0, 10.0]}
